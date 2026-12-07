@@ -2,36 +2,29 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Plus, Calendar, Users, User, Phone, FileText, Search, Home as HomeIcon, MessageSquare } from "lucide-react";
-import { mockContacts } from "@/lib/mockData";
+import { Phone, Search, MessageSquare } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useRouter } from "next/navigation";
+import AppHeader from "@/components/layout/AppHeader";
+import BottomNav from "@/components/layout/BottomNav";
+import { mockContacts } from "@/lib/mockData";
 
 export default function Home() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const router = useRouter();
 
   const handleCall = (e: React.MouseEvent, name: string) => {
     e.stopPropagation();
     alert(`${name}님에게 전화를 겁니다... (데모)`);
   };
 
-  const handleAddConversation = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    router.push("/conversations/new");
-  };
-
   return (
     <main className="flex-1 min-h-0 flex flex-col bg-white relative pb-14">
       <div className="flex-1 overflow-y-auto pb-6">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="bg-white"
         >
-          <div className="bg-white flex items-center justify-center shrink-0 relative h-14 overflow-hidden">
-            <img src="/logo.png" alt="마음통화" className="h-24 object-contain absolute" />
-          </div>
+          <AppHeader />
           <div className="px-6 mt-2 relative">
             <input 
               type="text" 
@@ -109,23 +102,11 @@ export default function Home() {
               </motion.div>
             );
           })}
+          </div>
         </div>
       </div>
 
-
-</div>
-      {/* Bottom Navigation */}
-      <nav className="absolute bottom-0 w-full bg-white border-t border-gray-100 flex justify-around items-center py-2 pb-3 px-4">
-        <Link href="/calendar" className="flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors p-2">
-          <Calendar size={24} />
-        </Link>
-        <Link href="/home" className="flex items-center justify-center text-[#FF5A5F] p-2">
-          <HomeIcon size={24} />
-        </Link>
-        <Link href="/settings" className="flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors p-2">
-          <User size={24} />
-        </Link>
-      </nav>
+      <BottomNav activeTab="home" />
     </main>
   );
 }

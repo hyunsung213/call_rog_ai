@@ -1,87 +1,82 @@
-<!-- portfolio:features:start -->
-## 도담 — 통화를 기록하는 AI 마음 일기
+# 도담 (마음통화)
 
-> 멀리 사는 가족·연인과의 통화 내용을 AI가 요약해 통화 일기·대화 온도·피드백·선물 추천으로 보여 주는 서비스의 화면 MVP임
+> 멀리 사는 가족·연인과의 통화를 AI가 요약해 통화 일기, 대화 온도, 관계 피드백, 선물 추천으로 정리해 주는 서비스의 Next.js 화면 프로토타입(UI MVP)입니다.
 
-멀리 떨어져 사는 부모-자녀, 연인이 통화로 나눈 감정과 약속이 쉽게 잊힌다는 문제를 다룬 아이디어톤 작품이다. 통화 기록을 올리면 AI가 통화 일기와 발화자별 요약, 대화의 따뜻함을 나타내는 온도, 통화 피드백, 대화 속 약속에 맞춘 선물 추천을 보여 주는 흐름을 Next.js 화면으로 구현했다. AI 분석과 통화 기능은 연결하지 않았고, 결과 화면은 설날 통화 예시 같은 목업 데이터로 채웠다. 화면 로고 이름은 '마음통화'다.
+- **라이브 데모**: [https://call-rog-ai.vercel.app/](https://call-rog-ai.vercel.app/)
 
-- **기간:** 2026.07.03 – 2026.07.04
-- **형태:** 팀 프로젝트 · 학교활동
-- **진행 상태:** 목업 위주
-- **저장소:** [call_rog_ai](https://github.com/hyunsung213/call_rog_ai) (프론트엔드)
-- **이 저장소:** 프론트엔드
+## 한눈에 보기
 
-### 주요 기능
+- **해결하려는 문제**: 멀리 떨어져 사는 가족이나 연인과 통화하며 나눈 감정, 건강 안부, 작은 약속들은 시간이 지나면 쉽게 잊힙니다. 통화 기록을 한눈에 돌아보고 다음 연락과 선물을 자연스럽게 챙길 수 있는 모바일 경험을 설계했습니다.
+- **구현 성격**: 프론트엔드 UI 중심의 프로토타입(MVP)입니다. 백엔드 서버와 실제 AI 분석·통화 API는 연동되어 있지 않으며, 화면 흐름과 인터랙션을 검증하기 위해 `src/lib/mockData.ts`의 목업 데이터를 사용합니다. (앱 내 로고 표기는 **마음통화**입니다.)
+- **레이아웃 특징**: 데스크톱 브라우저에서는 `PhoneFrame`(`400×844px`) 모바일 프레임 안에 앱을 렌더링하고, 모바일 화면에서는 전체 뷰포트에 맞춰 표시합니다.
 
-#### 통화 기록 입력
+## 화면 및 라우트 구성
 
-- **대화 파일 업로드** — 통화 내용을 TXT 파일로 올리거나 직접 붙여 넣는다. 파일은 브라우저에서 읽고 '이름:'으로 시작하는 줄에서 발화자를 뽑아 미리보기로 보여 준다.
-- **상대·날짜 지정** — 누구와의 대화인지(엄마·아버지·연인·새 연락처)와 대화 날짜를 고른 뒤 'AI 분석 시작하기'를 누른다.
-- **분석 진행 화면** — '대화 속 중요한 마음을 정리하고 있어요' 로딩 화면을 잠시 보여 준 뒤 결과 화면으로 넘어간다. 실제 AI 호출은 없고 정해진 시간 뒤 목업 결과로 이동한다.
+실제 인터랙션이 동작하는 영역과 시나리오 시연용 정적 목업 영역을 구분해 정리했습니다.
 
-#### 통화 분석 결과(목업)
+| 경로 | 화면 | 구현 상태 및 동작 범위 |
+| --- | --- | --- |
+| `/` | 스플래시 | 로고 페이드인 애니메이션 후 2초 뒤 `/home`으로 자동 이동 |
+| `/home` | 연락처 홈 | 목업 연락처 4명 표시, 항목 클릭 시 아코디언 확장(`통화하기` 데모 알림 · `상세 보기` → `/contacts/[id]` 이동). 검색창은 정적 UI |
+| `/calendar` | 통화 기록 달력 | 2026년 2월 달력에 통화 기록(14·15·17·22일) 상대별 색상 배지 표시, 하단 2월 17일 카드 클릭 시 분석 결과(`/conversations/result-mock-id`)로 이동. 월 이동·날짜 선택은 정적 목업 |
+| `/contacts/[id]` | 연락처 상세 | URL `id` 기준 목업 프로필·색상 테마 반영, 미니 달력 기록일(3·10·17일) 클릭 시 통화 요약 전환, Recharts 대화 온도 꺾은선 그래프·호버 툴팁 인터랙션 제공. 관계 피드백·챙겨야 할 일은 정적 목업 |
+| `/conversations/new` | 새 대화 기록 추가 | 직접 URL로 접근 가능한 3단계 입력 플로우(`upload` → `preview` → `analyzing`). 브라우저 `FileReader`로 `.txt` 파일을 읽어 `이름:` 패턴의 발화자를 추출하거나 텍스트를 직접 입력한 뒤, 상대·날짜를 선택하면 3초 로딩 화면 후 목업 결과 페이지로 이동(실제 AI API 호출 없음) |
+| `/conversations/result-mock-id` | AI 통화 분석 결과 | 설날 어머니 통화 시나리오 기반 정적 목업 — 핵심 키워드 태그, 통화 일기, 발화자별 말풍선 요약, AI 통화 피드백 및 다음 대화 추천, AI 선물 추천 카드 |
+| `/settings` | 설정 | 프로필 카드 및 알림·일반 설정·결제 및 구독·고객 센터·로그아웃 메뉴 배치(정적 목업) |
 
-- **통화 일기** — 통화의 핵심 키워드(설날·무릎 통증·선물 약속·본가 방문)를 태그로 보여 주고, 나와 상대 각각이 한 말을 발화자별로 요약한다.
-- **AI 통화 피드백** — 대화의 분위기를 평가하고, 잊지 말아야 할 약속과 다음에 먼저 건넬 안부 문장을 제안한다.
-- **AI 선물 추천** — 대화 중 약속한 선물(무릎 온열 찜질기, 겨울용 실내화)을 추천 이유와 함께 카드로 보여 준다.
+## 디렉터리 구조
 
-#### 관계 기록
-
-- **연락처 홈** — 가족·친구·연인 연락처를 검색창과 함께 보여 주고, 항목을 펼치면 '통화하기'·'상세 보기' 버튼이 나온다. 새 대화 기록 추가 버튼(FAB)이 있다.
-- **대화 온도 그래프** — 연락처 상세에서 대화 횟수와 평균 온도를 보여 주고, 날짜별 통화 온도 변화를 Recharts 꺾은선 그래프로 그린다.
-- **AI 관계 피드백** — 최근 대화에 자주 나온 주제(#건강 #병원 #식사)와 관계에 대한 조언, '챙겨야 할 일' 목록을 연락처별로 보여 준다.
-- **통화 기록 달력** — 월 단위 달력에 통화한 날을 상대별 색과 감정 아이콘으로 표시하고, 날짜를 누르면 그날 통화 요약을 보여 준다.
-
-#### 앱 화면 구성
-
-- **모바일 앱 프레임** — 웹 화면을 휴대폰 프레임 안에 넣고, 2초 스플래시 뒤 홈으로 이동하며 하단 내비게이션으로 홈·달력·설정을 오간다.
-- **설정 화면** — 프로필과 알림·일반 설정, 결제 및 구독, 고객 센터, 로그아웃 메뉴를 배치한 화면이다(동작은 연결되지 않음).
-
-### 구조
-
-- 프론트엔드: Next.js 16(App Router) + React 19 + TypeScript + Tailwind CSS 4 + shadcn/ui + Framer Motion — 모바일 프레임 형태의 화면 MVP
-- 데이터: 백엔드 없음. 연락처·통화 기록·분석 결과를 프론트엔드 목업 데이터로 채움
-- 차트: Recharts — 연락처별 대화 온도 변화 그래프
-
-### 기술 스택
-
-`Next.js` · `React` · `TypeScript` · `Tailwind CSS` · `shadcn/ui` · `Framer Motion` · `Recharts`
-
-<!-- portfolio:features:end -->
-
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
-
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```text
+.
+├── public/
+│   ├── logo.png                                    # 앱 로고 ('마음통화')
+│   └── avatars/                                    # 연락처 및 사용자 목업 아바타 이미지 5종
+└── src/
+    ├── app/
+    │   ├── layout.tsx                              # 루트 레이아웃 (Geist 폰트, AppShell)
+    │   ├── globals.css                             # Tailwind CSS 4 및 테마 변수, Recharts 포커스 정리
+    │   ├── page.tsx                                # 스플래시 화면 (/)
+    │   ├── home/page.tsx                           # 연락처 홈 (/home)
+    │   ├── calendar/page.tsx                       # 통화 기록 달력 (/calendar)
+    │   ├── contacts/[id]/page.tsx                  # 연락처 상세 및 대화 온도 그래프 (/contacts/[id])
+    │   ├── conversations/
+    │   │   ├── new/page.tsx                        # 대화 TXT 업로드·미리보기·분석 대기 (/conversations/new)
+    │   │   └── result-mock-id/page.tsx             # AI 통화 분석 결과 목업 (/conversations/result-mock-id)
+    │   └── settings/page.tsx                       # 설정 화면 (/settings)
+    ├── components/
+    │   └── layout/
+    │       ├── AppShell.tsx                        # 반응형 배경 래퍼
+    │       ├── PhoneFrame.tsx                      # 데스크톱 모바일 기기 프레임
+    │       ├── AppHeader.tsx                       # 공용 상단 로고 헤더 (선택적 뒤로가기 지원)
+    │       └── BottomNav.tsx                       # 공용 하단 3탭 내비게이션 (달력 · 홈 · 설정)
+    └── lib/
+        ├── mockData.ts                             # 연락처 4명 및 달력 통화 기록 목업 데이터
+        └── theme.ts                                # 대화 온도 색상 보간 및 연락처별 배지·강조 테마
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 기술 스택
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| 구분 | 기술 |
+| --- | --- |
+| 프레임워크 | Next.js 16 (App Router), React 19 |
+| 언어 | TypeScript |
+| 스타일링 | Tailwind CSS 4 |
+| 애니메이션 · 아이콘 | Framer Motion, Lucide React |
+| 데이터 시각화 | Recharts (`LineChart`, `ResponsiveContainer`, 커스텀 도트·툴팁) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 실행 방법
 
-## Learn More
+별도의 백엔드 서버나 `.env` 환경변수 설정 없이 바로 로컬에서 실행할 수 있습니다.
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+실행 후 브라우저에서 [http://localhost:3000](http://localhost:3000)을 열면 스플래시 화면을 거쳐 홈 화면으로 이동합니다.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build   # 프로덕션 빌드
+npm run start   # 프로덕션 서버 실행
+npm run lint    # ESLint 검사
+```

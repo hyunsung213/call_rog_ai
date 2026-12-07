@@ -2,40 +2,49 @@
 
 import React, { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ChevronLeft, Gift, Bell } from "lucide-react";
+import { Gift } from "lucide-react";
 import { motion } from "framer-motion";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
+import AppHeader from "@/components/layout/AppHeader";
 import { getContactById } from "@/lib/mockData";
+import { getContactAccent, getTemperatureColor } from "@/lib/theme";
 
-const CustomDot = (props: any) => {
-  const { cx, cy, payload } = props;
-  const score = payload.score;
-  const ratio = Math.max(0, Math.min(1, (score - 16.5) / 40));
-  const r = Math.round(59 + ratio * (255 - 59));
-  const g = Math.round(130 + ratio * (90 - 130));
-  const b = Math.round(246 + ratio * (95 - 246));
-  const color = `rgb(${r}, ${g}, ${b})`;
+interface TemperaturePoint {
+  date: string;
+  score: number;
+}
+
+interface CustomDotProps {
+  cx?: number;
+  cy?: number;
+  payload?: TemperaturePoint;
+}
+
+interface CustomChartTooltipProps {
+  active?: boolean;
+  payload?: Array<{ value?: number }>;
+}
+
+const CustomDot = ({ cx, cy, payload }: CustomDotProps) => {
+  if (cx === undefined || cy === undefined || !payload) return null;
+  const color = getTemperatureColor(payload.score);
   return <circle cx={cx} cy={cy} r={4} fill={color} stroke="white" strokeWidth={1.5} />;
 };
 
-const CustomChartTooltip = ({ active, payload }: any) => {
-  if (active && payload && payload.length) {
-    const score = payload[0].value;
-    const ratio = Math.max(0, Math.min(1, (score - 16.5) / 40));
-    const r = Math.round(59 + ratio * (255 - 59));
-    const g = Math.round(130 + ratio * (90 - 130));
-    const b = Math.round(246 + ratio * (95 - 246));
-    const color = `rgb(${r}, ${g}, ${b})`;
+const CustomChartTooltip = ({ active, payload }: CustomChartTooltipProps) => {
+  const score = payload?.[0]?.value;
+  if (active && typeof score === "number") {
+    const color = getTemperatureColor(score);
     return (
       <div className="bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-sm border border-gray-100 flex items-center justify-center">
-        <span style={{ color, fontWeight: 'bold', fontSize: '14px' }}>{score}℃</span>
+        <span style={{ color, fontWeight: "bold", fontSize: "14px" }}>{score}℃</span>
       </div>
     );
   }
   return null;
 };
 
-const mockData = [
+const mockData: TemperaturePoint[] = [
   { date: "1/20", score: 31.5 },
   { date: "1/27", score: 38.5 },
   { date: "2/03", score: 24.5 },
@@ -56,33 +65,14 @@ export default function ContactDetailPage() {
     17: "설날 안부 인사와 무릎 통증 걱정, 방문 약속"
   };
 
-  let bgClass = "bg-[#FF5A5F]/10 text-[#FF5A5F]";
-  let scoreColor = contact.averageScore > 36.5 ? "text-[#FF5A5F]" : "text-[#3b82f6]";
-  let strokeColor = "#FF5A5F";
-  if (contact.name === "아버지") {
-    bgClass = "bg-blue-50 text-blue-600";
-    scoreColor = "text-blue-500";
-    strokeColor = "#3b82f6";
-  }
-  if (contact.name === "민수") {
-    bgClass = "bg-amber-50 text-amber-600";
-    scoreColor = "text-amber-500";
-    strokeColor = "#f59e0b";
-  }
-  if (contact.name === "지은") {
-    bgClass = "bg-pink-50 text-pink-600";
-    scoreColor = "text-pink-500";
-    strokeColor = "#ec4899";
-  }
+  const { badgeClass: bgClass, scoreClass: scoreColor } = getContactAccent(
+    contact.name,
+    contact.averageScore
+  );
 
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-gray-50 relative pb-10 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-      <header className="bg-white shrink-0 flex items-center justify-center relative h-14 overflow-hidden">
-        <button onClick={() => router.back()} className="absolute left-2 p-2 text-gray-800 z-10">
-          <ChevronLeft size={24} />
-        </button>
-        <img src="/logo.png" alt="마음통화" className="h-24 object-contain absolute" />
-      </header>
+      <AppHeader onBack={() => router.back()} />
 
       <main className="px-5 py-2 space-y-8 pb-10">
         {/* Profile Card */}

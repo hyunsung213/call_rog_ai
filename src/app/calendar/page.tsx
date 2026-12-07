@@ -1,15 +1,15 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Plus, Calendar as CalendarIcon, Users, User, Gift, Home, HomeIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { mockContacts, mockCalendarRecords, getContactById } from "@/lib/mockData";
+import AppHeader from "@/components/layout/AppHeader";
+import BottomNav from "@/components/layout/BottomNav";
+import { mockCalendarRecords, getContactById } from "@/lib/mockData";
+import { getContactAccent } from "@/lib/theme";
 
 export default function CalendarPage() {
-  const router = useRouter();
-
   // Mock days
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
   const startDayOffset = 3; // e.g. Wed
@@ -17,15 +17,11 @@ export default function CalendarPage() {
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-white relative pb-14">
       <main className="flex-1 overflow-y-auto bg-gray-50">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white flex items-center justify-center shrink-0 relative h-14 overflow-hidden"
         >
-          <Link href="/home" className="absolute left-4 p-2 text-gray-800 z-10">
-            <ChevronLeft size={24} />
-          </Link>
-          <img src="/logo.png" alt="마음통화" className="h-24 object-contain absolute" />
+          <AppHeader backHref="/home" />
         </motion.div>
 
         <motion.div 
@@ -67,12 +63,9 @@ export default function CalendarPage() {
                     <div className="mt-1 flex flex-col items-center gap-0.5">
                       {record && (() => {
                         const contact = getContactById(record.contactId);
-                        let bgClass = "bg-[#FF5A5F]/10 text-[#FF5A5F]";
-                        if (contact.name === "아버지") bgClass = "bg-blue-50 text-blue-600";
-                        if (contact.name === "민수") bgClass = "bg-amber-50 text-amber-600";
-                        if (contact.name === "지은") bgClass = "bg-pink-50 text-pink-600";
+                        const { badgeClass } = getContactAccent(contact.name);
                         return (
-                          <span className={`text-[10px] ${bgClass} pr-1.5 pl-1 py-0.5 rounded-full font-medium whitespace-nowrap flex items-center gap-1`}>
+                          <span className={`text-[10px] ${badgeClass} pr-1.5 pl-1 py-0.5 rounded-full font-medium whitespace-nowrap flex items-center gap-1`}>
                             <img src={contact.imageUrl} alt={contact.name} className="w-3 h-3 rounded-full object-cover shrink-0" />
                             {contact.name}
                           </span>
@@ -112,18 +105,7 @@ export default function CalendarPage() {
         </motion.div>
       </main>
 
-      {/* Bottom Navigation */}
-      <nav className="absolute bottom-0 w-full bg-white border-t border-gray-100 flex justify-around items-center py-2 pb-3 px-4">
-        <Link href="/calendar" className="flex items-center justify-center text-[#FF5A5F] p-2">
-          <CalendarIcon size={24} />
-        </Link>
-        <Link href="/home" className="flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors p-2">
-          <HomeIcon size={24} />
-        </Link>
-        <Link href="/settings" className="flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors p-2">
-          <User size={24} />
-        </Link>
-      </nav>
+      <BottomNav activeTab="calendar" />
     </div>
   );
 }

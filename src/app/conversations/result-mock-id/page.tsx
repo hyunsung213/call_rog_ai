@@ -1,24 +1,17 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
-import { ChevronLeft, Calendar as CalendarIcon, Heart, Search, Gift } from "lucide-react";
-import Link from "next/link";
+import { Calendar as CalendarIcon, Heart, Search, Gift } from "lucide-react";
 import { motion } from "framer-motion";
+import AppHeader from "@/components/layout/AppHeader";
 import { getContactById } from "@/lib/mockData";
 
 export default function ResultPage() {
-  const router = useRouter();
   const contact = getContactById("mock-mom-id");
 
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-gray-50 relative pb-5 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-      <header className="bg-white shrink-0 flex items-center justify-center relative h-14 overflow-hidden">
-        <button onClick={() => router.push("/calendar")} className="absolute left-2 p-2 text-gray-800 z-10">
-          <ChevronLeft size={24} />
-        </button>
-        <img src="/logo.png" alt="마음통화" className="h-24 object-contain absolute" />
-      </header>
+      <AppHeader backHref="/calendar" />
 
       <main className="px-5 py-2 space-y-8 pb-10">
         {/* Profile / Basic Info */}
@@ -150,7 +143,7 @@ export default function ResultPage() {
                 다음 대화 추천
               </div>
               <div className="bg-gray-50 px-4 py-3 rounded-2xl rounded-tl-sm text-gray-700 font-medium text-sm">
-                "엄마! 병원은 다녀오셨어? 의사 선생님이 뭐래?"
+                &ldquo;엄마! 병원은 다녀오셨어? 의사 선생님이 뭐래?&rdquo;
               </div>
             </div>
           </div>

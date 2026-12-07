@@ -1,20 +1,16 @@
 "use client";
 
 import React from "react";
-import { ChevronRight, Calendar as CalendarIcon, Users, User, Home, Settings, LogOut, Bell, CircleHelp, CreditCard, HomeIcon, ChevronLeft } from "lucide-react";
-import Link from "next/link";
+import { ChevronRight, Settings, LogOut, Bell, CircleHelp, CreditCard } from "lucide-react";
 import { motion } from "framer-motion";
+import AppHeader from "@/components/layout/AppHeader";
+import BottomNav from "@/components/layout/BottomNav";
 
-export default function MyPage() {
+export default function SettingsPage() {
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-gray-50 relative pb-14">
       <main className="flex-1 overflow-y-auto">
-        <div className="bg-white flex items-center justify-center shrink-0 relative h-14 overflow-hidden">
-          <Link href="/home" className="absolute left-4 p-2 text-gray-800 z-10">
-            <ChevronLeft size={24} />
-          </Link>
-          <img src="/logo.png" alt="마음통화" className="h-24 object-contain absolute" />
-        </div>
+        <AppHeader backHref="/home" />
 
         <div className="px-6 py-6 space-y-6">
         {/* Profile Card */}
@@ -89,18 +85,7 @@ export default function MyPage() {
         </div>
       </main>
 
-      {/* Bottom Navigation */}
-      <nav className="absolute bottom-0 w-full bg-white border-t border-gray-100 flex justify-around items-center py-2 pb-3 px-4 z-10">
-        <Link href="/calendar" className="flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors p-2">
-          <CalendarIcon size={24} />
-        </Link>
-        <Link href="/home" className="flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors p-2">
-          <HomeIcon size={24} />
-        </Link>
-        <Link href="/settings" className="flex items-center justify-center text-[#FF5A5F] p-2">
-          <User size={24} />
-        </Link>
-      </nav>
+      <BottomNav activeTab="settings" />
     </div>
   );
 }

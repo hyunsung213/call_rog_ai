@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, Upload, FileText, CheckCircle2 } from "lucide-react";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function NewConversationPage() {
@@ -243,16 +242,6 @@ export default function NewConversationPage() {
                   />
                 </div>
               </div>
-
-              <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 z-20 absolute-in-phone">
-                <button 
-                  onClick={handleAnalyze}
-                  className="w-full bg-[#FF5A5F] text-white py-4 rounded-xl font-bold shadow-md hover:bg-[#FF5A5F]/90 active:scale-[0.98] transition-all flex items-center justify-center space-x-2"
-                >
-                  <CheckCircle2 size={20} />
-                  <span>AI 분석 시작하기</span>
-                </button>
-              </div>
             </motion.div>
           )}
 
@@ -285,16 +274,18 @@ export default function NewConversationPage() {
           )}
         </AnimatePresence>
       </main>
-      
-      {/* CSS for fixed positioning within the PhoneFrame context */}
-      <style dangerouslySetInnerHTML={{__html: `
-        .absolute-in-phone {
-          position: absolute;
-          bottom: 0;
-          border-bottom-left-radius: 32px;
-          border-bottom-right-radius: 32px;
-        }
-      `}} />
+
+      {step === "preview" && (
+        <div className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 z-20 md:rounded-b-[32px]">
+          <button
+            onClick={handleAnalyze}
+            className="w-full bg-[#FF5A5F] text-white py-4 rounded-xl font-bold shadow-md hover:bg-[#FF5A5F]/90 active:scale-[0.98] transition-all flex items-center justify-center space-x-2"
+          >
+            <CheckCircle2 size={20} />
+            <span>AI 분석 시작하기</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
